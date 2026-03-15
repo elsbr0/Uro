@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miktionsprotokoll MVP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">7-Tage-Blasentagebuch</p>
+          <h1>Miktionsprotokoll</h1>
+          <p class="hero-copy">
+            Erfassen Sie Trinkmengen und Miktionen einfach, lokal und ohne Anmeldung.
+          </p>
+        </div>
+        <div class="hero-badge">
+          <span>Nur lokal im Browser gespeichert</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel panel-form">
+          <div class="panel-head">
+            <div>
+              <h2>Neuer Eintrag</h2>
+              <p>Schnelle Erfassung mit wenigen Eingaben.</p>
+            </div>
+            <div class="save-status" id="saveStatus">Bereit</div>
+          </div>
+
+          <form id="entryForm" novalidate>
+            <input type="hidden" id="entryId" />
+
+            <div class="mode-switch" role="tablist" aria-label="Eintragsart">
+              <button type="button" class="mode-button is-active" data-type="trinken">
+                Trinken
+              </button>
+              <button type="button" class="mode-button" data-type="miktion">
+                Miktion
+              </button>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>Datum</span>
+                <input id="entryDate" name="entryDate" type="date" required />
+              </label>
+
+              <label class="field">
+                <span>Uhrzeit</span>
+                <input id="entryTime" name="entryTime" type="time" required />
+              </label>
+            </div>
+
+            <section id="trinkenFields" class="type-fields">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Trinkmenge (ml)</span>
+                  <select id="drinkAmount" name="drinkAmount">
+                    <option value="">Bitte wählen</option>
+                    <option value="100">100 ml</option>
+                    <option value="250">250 ml</option>
+                    <option value="400">400 ml</option>
+                    <option value="500">500 ml</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Getränk</span>
+                  <select id="drinkType" name="drinkType">
+                    <option value="">Bitte wählen</option>
+                    <option value="Wasser">Wasser</option>
+                    <option value="Kaffee">Kaffee</option>
+                    <option value="Tee">Tee</option>
+                    <option value="Wein">Wein</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+
+            <section id="miktionFields" class="type-fields is-hidden">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Urinmenge (ml)</span>
+                  <input
+                    id="urineAmount"
+                    name="urineAmount"
+                    type="number"
+                    min="10"
+                    max="3000"
+                    step="10"
+                    inputmode="numeric"
+                    placeholder="z. B. 180"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Harndrangstärke (1-5)</span>
+                  <select id="urgency" name="urgency">
+                    <option value="">Bitte wählen</option>
+                    <option value="1">1 - sehr gering</option>
+                    <option value="2">2 - gering</option>
+                    <option value="3">3 - mittel</option>
+                    <option value="4">4 - stark</option>
+                    <option value="5">5 - sehr stark</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+
+            <p class="helper-text" id="formHelper">
+              Trinkmengen und Miktionen werden nur auf diesem Gerät gespeichert.
+            </p>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button" id="submitButton">Eintrag speichern</button>
+              <button type="button" class="secondary-button" id="cancelEditButton" hidden>
+                Bearbeitung abbrechen
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel panel-side">
+          <section class="side-card">
+            <h2>7-Tage-Zeitraum</h2>
+            <label class="field">
+              <span>Startdatum</span>
+              <input id="protocolStart" type="date" />
+            </label>
+            <p class="small-text" id="protocolRangeText"></p>
+            <button type="button" class="secondary-button full-width" id="resetProtocolButton">
+              Zeitraum auf heute setzen
+            </button>
+          </section>
+
+          <section class="side-card">
+            <h2>Export und Backup</h2>
+            <div class="stack">
+              <button type="button" class="secondary-button full-width" id="csvExportButton">
+                CSV exportieren
+              </button>
+              <button type="button" class="secondary-button full-width" id="backupExportButton">
+                Backup als JSON
+              </button>
+              <label class="file-button full-width">
+                Backup importieren
+                <input id="backupImportInput" type="file" accept=".json,application/json" />
+              </label>
+              <button type="button" class="secondary-button full-width" id="printButton">
+                Druckansicht öffnen
+              </button>
+            </div>
+            <p class="small-text">
+              CSV eignet sich für Arzttermine. Das JSON-Backup sichert die komplette lokale App-Datenbasis.
+            </p>
+          </section>
+
+          <section class="side-card">
+            <h2>Hinweis</h2>
+            <p class="small-text">
+              Dieses MVP ist für die Selbstnutzung gedacht und ersetzt keine ärztliche Beratung.
+            </p>
+          </section>
+        </aside>
+      </main>
+
+      <section class="panel panel-overview">
+        <div class="panel-head">
+          <div>
+            <h2>Übersicht</h2>
+            <p>Alle Einträge im aktuellen 7-Tage-Zeitraum.</p>
+          </div>
+        </div>
+
+        <div class="day-tabs" id="dayTabs" aria-label="Tage"></div>
+        <div class="day-panels" id="dayPanels"></div>
+      </section>
+    </div>
+
+    <template id="entryTemplate">
+      <article class="entry-card">
+        <div class="entry-main">
+          <div class="entry-topline">
+            <span class="entry-badge"></span>
+            <strong class="entry-time"></strong>
+          </div>
+          <p class="entry-details"></p>
+        </div>
+        <div class="entry-actions">
+          <button type="button" class="ghost-button entry-edit">Bearbeiten</button>
+          <button type="button" class="ghost-button danger entry-delete">Löschen</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
